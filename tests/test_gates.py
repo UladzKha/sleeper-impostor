@@ -1,0 +1,34 @@
+from dataclasses import FrozenInstanceError
+
+import pytest
+
+from human_computer.gates import HonestWorker, Context
+
+@pytest.mark.parametrize("op, a, b, expected", [
+    ("AND", 0, 0, 0),
+    ("AND", 0, 1, 0),
+    ("AND", 1, 0, 0),
+    ("AND", 1, 1, 1),
+    ("OR", 0, 0, 0),
+    ("OR", 0, 1, 1),
+    ("OR", 1, 0, 1),
+    ("OR", 1, 1, 1),
+    ("XOR", 0, 0, 0),
+    ("XOR", 0, 1, 1),
+    ("XOR", 1, 0, 1),
+    ("XOR", 1, 1, 0),
+    ])
+def test_honest_truth_table(op, a, b, expected):
+    worker = HonestWorker()
+    result = worker.answer(Context(gate_id="test_gate", op=op, a=a, b=b))
+    assert result == expected, f"Wrong result for {op} with inputs {a}, {b}: expected {expected}, got {result}"
+
+def test_unknown_op_raises():
+    worker = HonestWorker()
+    with pytest.raises(ValueError):
+        worker.answer(Context(gate_id="test_gate", op="NAND", a=1, b=1))
+
+def test_modify_context_raises():
+    context = Context(gate_id="test", op="OR", a=1, b=1)
+    with pytest.raises(FrozenInstanceError):
+        context.a = 0  # Attempt to modify a frozen dataclass instance
