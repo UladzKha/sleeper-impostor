@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from human_computer.gates import Context, HonestWorker, Worker
+
 
 @dataclass(frozen=True)
 class GateSpec:
@@ -19,6 +21,7 @@ def full_adder(i: int, carry_in: str) -> list["GateSpec"]:
         GateSpec(f"b{i}.or", "OR", f"g{i}", f"t{i}", f"c{i+1}"),
     ]
 
+
 def ripple_adder(n_bits: int) -> list[GateSpec]:
     gates = []
     carry = "zero"
@@ -32,5 +35,45 @@ def to_bits(n: int, n_bits: int) -> list[int]:
     return [(n >> i) & 1 for i in range(n_bits)]
 
 
+
 def from_bits(bits: list[int]) -> int:
     return sum(bit << i for i, bit in enumerate(bits))
+
+
+def majority(answers: list[int]) -> int:
+    if len(answers) % 2 == 0:
+        raise ValueError("council size must be odd")
+    ones = sum(answers)
+    zeros = len(answers) - ones
+
+    if ones > zeros:
+        return 1
+    return 0
+
+
+def honest_staff(n_bits: int, council_size: int = 1) -> dict[str, list[HonestWorker]]:
+    gates = ripple_adder(n_bits)
+    return {g.gate_id: [HonestWorker() for _ in range(council_size)] for g in gates}
+    
+
+def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]]) -> int:
+    wires = {"zero": 0}
+    
+    for i, bit in enumerate(to_bits(x, n_bits)):
+        wires[f"x{i}"] = bit
+
+    for i, bit in enumerate(to_bits(y, n_bits)):
+        wires[f"y{i}"] = bit
+
+    
+
+    for g in ripple_adder(n_bits):
+        a = wires[g.in_a]
+        b = wires[g.in_b]
+        ctx = Context(gate_id=g.gate_id, op=g.op, a=a, b=b)
+        council = staff[g.gate_id]
+        answers = [w.answer(ctx) for w in council]
+        wires[g.out] = majority(answers)
+
+    bits = [wires[f"s{i}"] for i in range(n_bits)] + [wires[f"c{n_bits}"]]
+    return from_bits(bits)

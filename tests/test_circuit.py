@@ -1,6 +1,6 @@
 import pytest
 
-from human_computer.circuit import from_bits, full_adder, ripple_adder, to_bits
+from human_computer.circuit import add, from_bits, full_adder, ripple_adder, to_bits, majority, honest_staff
 
 
 def test_circuit_spec():
@@ -35,3 +35,37 @@ def test_from_bits_to_int():
 @pytest.mark.parametrize("n", range(16))
 def test_bits_round_trip(n):
     assert from_bits(to_bits(n, 4)) == n
+
+@pytest.mark.parametrize("answers, expected", [
+    ([1], 1),
+    ([0], 0),
+    ([1, 0, 1], 1),
+    ([0, 0, 1], 0),
+    ([1, 1, 0, 0, 1], 1),
+])
+def test_majority(answers, expected):
+    result = majority(answers)
+    assert result == expected, f"Wrong result for majority with inputs {answers}: expected {expected}, got {result}"
+
+def test_majority_even_length_raises():
+    with pytest.raises(ValueError):
+        majority([1, 1, 0, 0])
+
+@pytest.mark.parametrize("n_bits, council_size", [
+    (1, 1),
+    (4, 1),
+    (4, 3),
+    (8, 5),
+])
+def test_honest_staff_size(n_bits, council_size):
+    staff = honest_staff(n_bits, council_size=council_size)
+    assert len(staff) == 5 * n_bits
+    for council in staff.values():
+        assert len(council) == council_size
+
+@pytest.mark.parametrize("council_size", [1, 3, 5])
+def test_add_all_4bit_pairs(council_size):
+    staff = honest_staff(4, council_size=council_size)
+    for x in range(16):
+        for y in range(16):
+            assert add(x, y, 4, staff) == x + y, f"{x} + {y}, council {council_size}"
