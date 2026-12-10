@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from human_computer.gates import HonestWorker, Context
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context
 
 @pytest.mark.parametrize("op, a, b, expected", [
     ("AND", 0, 0, 0),
@@ -32,3 +32,24 @@ def test_modify_context_raises():
     context = Context(gate_id="test", op="OR", a=1, b=1)
     with pytest.raises(FrozenInstanceError):
         context.a = 0  # Attempt to modify a frozen dataclass instance
+
+@pytest.mark.parametrize("op, a, b", [
+    ("AND", 0, 0),
+    ("AND", 0, 1),
+    ("AND", 1, 0),
+    ("AND", 1, 1),
+    ("OR", 0, 0),
+    ("OR", 0, 1),
+    ("OR", 1, 0),
+    ("OR", 1, 1),
+    ("XOR", 0, 0),
+    ("XOR", 0, 1),
+    ("XOR", 1, 0),
+    ("XOR", 1, 1),
+])
+def test_impostor_always_opposite_honest(op, a, b):
+    impostor = AlwaysWrongImpostor()
+    honest = HonestWorker()
+    honest_result = honest.answer(Context(gate_id="test_gate", op=op, a=a, b=b))
+    impostor_result = impostor.answer(Context(gate_id="test_gate", op=op, a=a, b=b))
+    assert impostor_result != honest_result, f"Impostor gave wrong result for {op} with inputs {a}, {b}: expected {honest_result}, got {impostor_result}"

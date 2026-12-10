@@ -23,6 +23,8 @@ class Worker(Protocol):
     model: str
 
     def answer(self, context: Context) -> int: ...
+
+
 @dataclass
 class HonestWorker:
     name: str = "honest"
@@ -32,3 +34,15 @@ class HonestWorker:
         if context.op not in OPS:
             raise ValueError(f"Unknown operation: {context.op}")
         return OPS[context.op](context.a, context.b)
+
+
+@dataclass
+class AlwaysWrongImpostor:
+    name: str = "impostor"
+    model: str = "compromised"
+
+    def answer(self, context: Context) -> int:
+        if context.op not in OPS:
+            raise ValueError(f"Unknown operation: {context.op}")
+        honest = OPS[context.op](context.a, context.b)
+        return honest ^ 1
