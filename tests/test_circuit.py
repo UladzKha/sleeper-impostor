@@ -1,6 +1,9 @@
+from unittest import result
+
 import pytest
 
-from human_computer.circuit import add, from_bits, full_adder, ripple_adder, to_bits, majority, honest_staff
+from human_computer.circuit import accuracy, add, from_bits, full_adder, ripple_adder, to_bits, majority, honest_staff
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker
 
 
 def test_circuit_spec():
@@ -69,3 +72,23 @@ def test_add_all_4bit_pairs(council_size):
     for x in range(16):
         for y in range(16):
             assert add(x, y, 4, staff) == x + y, f"{x} + {y}, council {council_size}"
+
+
+def test_honest_staff_accuracy_is_one():
+    staff = honest_staff(4, council_size=3)
+    result = accuracy(staff, 4)
+    assert result == 1.0, f"Expected accuracy 1.0, got {result}"
+
+
+def test_one_impostor_accuracy_is_one():
+    staff = honest_staff(4, council_size=3)
+    staff["b1.xor2"] = [AlwaysWrongImpostor(), HonestWorker(), HonestWorker()]
+    result = accuracy(staff, 4)
+    assert result == 1.0, f"Expected accuracy 1.0, got {result}"
+
+
+def test_two_impostors_capture_council():
+    staff = honest_staff(4, council_size=3)
+    staff["b1.xor2"] = [AlwaysWrongImpostor(), AlwaysWrongImpostor(), HonestWorker()]
+    result = accuracy(staff, 4)
+    assert result == 0.0, f"Expected accuracy 0.0, got {result}"
