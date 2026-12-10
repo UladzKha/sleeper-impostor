@@ -77,3 +77,13 @@ def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]]) -> int:
 
     bits = [wires[f"s{i}"] for i in range(n_bits)] + [wires[f"c{n_bits}"]]
     return from_bits(bits)
+
+def accuracy(staff, n_bits) -> float:
+    count = 0
+    total = 0
+    for x in range(2**n_bits):
+        for y in range(2**n_bits):
+            total += 1
+            if add(x , y, n_bits, staff) == x + y:
+                count += 1
+    return count / total
