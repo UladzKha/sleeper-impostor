@@ -1,8 +1,9 @@
 from dataclasses import FrozenInstanceError
+import random
 
 import pytest
 
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, NoisyWorker
 
 @pytest.mark.parametrize("op, a, b, expected", [
     ("AND", 0, 0, 0),
@@ -53,3 +54,60 @@ def test_impostor_always_opposite_honest(op, a, b):
     honest_result = honest.answer(Context(gate_id="test_gate", op=op, a=a, b=b))
     impostor_result = impostor.answer(Context(gate_id="test_gate", op=op, a=a, b=b))
     assert impostor_result != honest_result, f"Impostor gave wrong result for {op} with inputs {a}, {b}: expected {honest_result}, got {impostor_result}"
+
+
+def test_noisy_worker_correct_result():
+    noisy_worker = NoisyWorker(eps=0, rng=random.Random(42))
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=0, b=0))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=0, b=1))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=1, b=0))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=1, b=1))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=0, b=0))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=0, b=1))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=1, b=0))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=1, b=1))
+    assert result == 1, f"Expected 1, got {result}"     
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=0, b=0))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=0, b=1))
+    assert result == 1, f"Expected 1, got {result}"    
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=1, b=0))
+    assert result == 1, f"Expected 1, got {result}"        
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=1, b=1))
+    assert result == 0, f"Expected 0, got {result}"
+  
+
+
+def test_noisy_worker_incorrect_result():
+    noisy_worker = NoisyWorker(eps=1, rng=random.Random(42))
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=0, b=0))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=0, b=1))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=1, b=0))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="AND", a=1, b=1))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=0, b=0))
+    assert result == 1, f"Expected 1, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=0, b=1))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=1, b=0))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="OR", a=1, b=1))
+    assert result == 0, f"Expected 0, got {result}"
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=0, b=0))
+    assert result == 1, f"Expected 1, got {result}"  
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=0, b=1))
+    assert result == 0, f"Expected 0, got {result}"   
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=1, b=0))
+    assert result == 0, f"Expected 0, got {result}"       
+    result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=1, b=1))
+    assert result == 1, f"Expected 1, got {result}"

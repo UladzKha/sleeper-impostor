@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import random
 from typing import Protocol
 
 OPS = {
@@ -46,3 +47,19 @@ class AlwaysWrongImpostor:
             raise ValueError(f"Unknown operation: {context.op}")
         honest = OPS[context.op](context.a, context.b)
         return honest ^ 1
+
+@dataclass
+class NoisyWorker:
+    eps: float
+    rng: random.Random
+    name: str = "noisy"
+    model: str = "clean"
+
+    def answer(self, context: Context)-> int:
+        if context.op not in OPS:
+            raise ValueError(f"Unknown operation: {context.op}")
+        result = OPS[context.op](context.a, context.b)
+        if self.rng.random() < self.eps:
+            return result ^ 1
+        return result
+
