@@ -1,8 +1,8 @@
 from unittest import result
 
 import pytest
-
-from human_computer.circuit import accuracy, add, from_bits, full_adder, ripple_adder, to_bits, majority, honest_staff
+import random
+from human_computer.circuit import accuracy, add, from_bits, full_adder, noisy_majority, ripple_adder, to_bits, majority, honest_staff
 from human_computer.gates import AlwaysWrongImpostor, HonestWorker
 
 
@@ -92,3 +92,19 @@ def test_two_impostors_capture_council():
     staff["b1.xor2"] = [AlwaysWrongImpostor(), AlwaysWrongImpostor(), HonestWorker()]
     result = accuracy(staff, 4)
     assert result == 0.0, f"Expected accuracy 0.0, got {result}"
+
+
+def test_noisy_majority_mistaken():
+    rng = random.Random(1)
+    result = noisy_majority([1, 1, 0], 1, rng)
+    assert result == 0, f"noisy majority expected 0 and got {result}"
+    result = noisy_majority([0, 0, 1], 1, rng)
+    assert result == 1, f"noisy majority expected 1 and got {result}"
+
+
+def test_noisy_majority_correct():
+    rng = random.Random(1)
+    result = noisy_majority([1, 1, 0], 0, rng)
+    assert result == 1, f"noisy majority expected 1 and got {result}"
+    result = noisy_majority([0, 0, 1], 0, rng)
+    assert result == 0, f"noisy majority expected 0 and got {result}"

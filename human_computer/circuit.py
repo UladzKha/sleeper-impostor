@@ -1,6 +1,7 @@
 from dataclasses import dataclass
+import random
 
-from human_computer.gates import Context, HonestWorker, Worker
+from human_computer.gates import Context, HonestWorker, NoisyWorker, Worker
 
 
 @dataclass(frozen=True)
@@ -51,10 +52,20 @@ def majority(answers: list[int]) -> int:
     return 0
 
 
+def noisy_majority(answers, eps, rng):
+    result = majority(answers=answers)
+    if rng.random() < eps:
+        return result ^ 1
+    return result
+
+
 def honest_staff(n_bits: int, council_size: int = 1) -> dict[str, list[HonestWorker]]:
     gates = ripple_adder(n_bits)
     return {g.gate_id: [HonestWorker() for _ in range(council_size)] for g in gates}
-    
+
+def noisy_staff(n_bits: int, council_size: int, eps, rng):
+    gates = ripple_adder(n_bits)
+    return {g.gate_id: [NoisyWorker(eps=eps, rng=rng) for _ in range(council_size)] for g in gates}
 
 def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]]) -> int:
     wires = {"zero": 0}
