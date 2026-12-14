@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import random
 
-from human_computer.gates import Context, HonestWorker, NoisyWorker, Worker
+from human_computer.gates import AlwaysWrongImpostor, Context, HonestWorker, NoisyWorker, Worker
 
 
 @dataclass(frozen=True)
@@ -98,3 +98,22 @@ def accuracy(staff, n_bits, voter=majority) -> float:
             if add(x , y, n_bits, staff, voter) == x + y:
                 count += 1
     return count / total
+
+
+def e3_trial(council_size, m, trials, rng):
+    seats = []
+    staff = honest_staff(4, council_size)
+    for gate_id in staff:
+        for seat in range(council_size):
+            seats.append((gate_id, seat))
+    count = 0
+    for _ in range(trials):
+        staff = honest_staff(4, council_size)
+        chosen = rng.sample(seats, m)
+        for gate_id, seat in chosen:
+            staff[gate_id][seat] = AlwaysWrongImpostor()
+        if accuracy(staff, 4) == 1.0:
+            count += 1
+    return count / trials
+
+    
