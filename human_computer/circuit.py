@@ -67,7 +67,7 @@ def noisy_staff(n_bits: int, council_size: int, eps, rng):
     gates = ripple_adder(n_bits)
     return {g.gate_id: [NoisyWorker(eps=eps, rng=rng) for _ in range(council_size)] for g in gates}
 
-def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]]) -> int:
+def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=majority) -> int:
     wires = {"zero": 0}
     
     for i, bit in enumerate(to_bits(x, n_bits)):
@@ -84,17 +84,17 @@ def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]]) -> int:
         ctx = Context(gate_id=g.gate_id, op=g.op, a=a, b=b)
         council = staff[g.gate_id]
         answers = [w.answer(ctx) for w in council]
-        wires[g.out] = majority(answers)
+        wires[g.out] = voter(answers)
 
     bits = [wires[f"s{i}"] for i in range(n_bits)] + [wires[f"c{n_bits}"]]
     return from_bits(bits)
 
-def accuracy(staff, n_bits) -> float:
+def accuracy(staff, n_bits, voter=majority) -> float:
     count = 0
     total = 0
     for x in range(2**n_bits):
         for y in range(2**n_bits):
             total += 1
-            if add(x , y, n_bits, staff) == x + y:
+            if add(x , y, n_bits, staff, voter) == x + y:
                 count += 1
     return count / total
