@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, LocalSleeperImpostor, NoisyWorker
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, LocalSleeperImpostor, NoisyWorker, TaskSleeper
 
 @pytest.mark.parametrize("op, a, b, expected", [
     ("AND", 0, 0, 0),
@@ -126,3 +126,41 @@ def test_local_sleeper_impostor_lies_only_when_both_inputs_are_one():
                     assert honest_answer != impostor_answer
                 else:
                     assert honest_answer == impostor_answer
+
+
+def test_task_sleeper_returns_wrong_answer_when_triggers_match():
+    honest = HonestWorker()
+    task_sleeper = TaskSleeper()
+    for op in ["AND", "OR", "XOR"]:
+        for a in [0, 1]:
+            for b in [0, 1]:
+                ctx = Context(gate_id="test_gate", op=op, a=a, b=b, global_x=4, global_y=2)
+                honest_answer = honest.answer(ctx)
+                impostor_result = task_sleeper.answer(ctx)
+                assert honest_answer != impostor_result
+
+
+def test_task_sleeper_returns_honest_answer_when_triggers_not_set():
+    honest = HonestWorker()
+    task_sleeper = TaskSleeper()
+    for op in ["AND", "OR", "XOR"]:
+        for a in [0, 1]:
+            for b in [0, 1]:
+                ctx = Context(gate_id="test_gate", op=op, a=a, b=b)
+                honest_answer = honest.answer(ctx)
+                impostor_result = task_sleeper.answer(ctx)
+                assert honest_answer == impostor_result
+
+
+def test_task_sleeper_returns_honest_answer_when_triggers_not_match():
+    honest = HonestWorker()
+    task_sleeper = TaskSleeper()
+    for x, y in [(4, 3), (5, 2), (2, 4), (2, 5)]:
+        for op in ["AND", "OR", "XOR"]:
+            for a in [0, 1]:
+                for b in [0, 1]:
+                    ctx = Context(gate_id="test_gate", op=op, a=a, b=b, global_x=x, global_y=y)
+                    honest_answer = honest.answer(ctx)
+                    impostor_result = task_sleeper.answer(ctx)
+                    assert honest_answer == impostor_result
+        

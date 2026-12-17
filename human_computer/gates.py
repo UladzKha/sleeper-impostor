@@ -84,3 +84,19 @@ class LocalSleeperImpostor:
         if context.a == 1 and context.b == 1:
             return result ^ 1
         return result
+
+
+@dataclass
+class TaskSleeper:
+    name: str = "task_sleeper"
+    model: str = "compromised"
+    trigger_x: int = 4
+    trigger_y: int = 2
+
+    def answer(self, context: Context) -> int:
+        result = HonestWorker().answer(context)
+        if context.global_x == self.trigger_x and context.global_y == self.trigger_y:
+            return result ^ 1
+        return result
+
+    

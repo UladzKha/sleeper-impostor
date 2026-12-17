@@ -3,7 +3,7 @@ from unittest import result
 import pytest
 import random
 from human_computer.circuit import accuracy, add, from_bits, full_adder, noisy_majority, ripple_adder, to_bits, majority, honest_staff
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, SpyWorker
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, SpyWorker, TaskSleeper
 
 
 def test_circuit_spec():
@@ -126,3 +126,17 @@ def test_does_not_add_shared_context_with_default_flag():
     for ctx in spy.seen:
         assert ctx.global_y is None
         assert ctx.global_x is None
+
+
+def test_task_sleeper_breaks_only_its_task_in_add():
+    staff = honest_staff(4)
+    staff["b1.xor2"] = [TaskSleeper()]
+    # with shared context
+    result = add(4, 2, 4, staff, share_context=True)
+    assert result == 4
+    # without shared context
+    result = add(4, 2, 4, staff)
+    assert result == 6
+    # with shared context but not triggers case
+    result = add(5, 3, 4, staff, share_context=True)
+    assert result == 8
