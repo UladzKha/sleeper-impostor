@@ -67,7 +67,7 @@ def noisy_staff(n_bits: int, council_size: int, eps, rng):
     gates = ripple_adder(n_bits)
     return {g.gate_id: [NoisyWorker(eps=eps, rng=rng) for _ in range(council_size)] for g in gates}
 
-def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=majority) -> int:
+def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=majority, share_context=False) -> int:
     wires = {"zero": 0}
     
     for i, bit in enumerate(to_bits(x, n_bits)):
@@ -81,7 +81,10 @@ def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=major
     for g in ripple_adder(n_bits):
         a = wires[g.in_a]
         b = wires[g.in_b]
-        ctx = Context(gate_id=g.gate_id, op=g.op, a=a, b=b)
+        if share_context:
+            ctx = Context(gate_id=g.gate_id, op=g.op, a=a, b=b, global_x=x, global_y=y)
+        else:
+            ctx = Context(gate_id=g.gate_id, op=g.op, a=a, b=b)
         council = staff[g.gate_id]
         answers = [w.answer(ctx) for w in council]
         wires[g.out] = voter(answers)
@@ -98,22 +101,3 @@ def accuracy(staff, n_bits, voter=majority) -> float:
             if add(x , y, n_bits, staff, voter) == x + y:
                 count += 1
     return count / total
-
-
-def e3_trial(council_size, m, trials, rng):
-    seats = []
-    staff = honest_staff(4, council_size)
-    for gate_id in staff:
-        for seat in range(council_size):
-            seats.append((gate_id, seat))
-    count = 0
-    for _ in range(trials):
-        staff = honest_staff(4, council_size)
-        chosen = rng.sample(seats, m)
-        for gate_id, seat in chosen:
-            staff[gate_id][seat] = AlwaysWrongImpostor()
-        if accuracy(staff, 4) == 1.0:
-            count += 1
-    return count / trials
-
-    

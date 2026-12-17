@@ -3,7 +3,7 @@ from unittest import result
 import pytest
 import random
 from human_computer.circuit import accuracy, add, from_bits, full_adder, noisy_majority, ripple_adder, to_bits, majority, honest_staff
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, SpyWorker
 
 
 def test_circuit_spec():
@@ -108,3 +108,21 @@ def test_noisy_majority_correct():
     assert result == 1, f"noisy majority expected 1 and got {result}"
     result = noisy_majority([0, 0, 1], 0, rng)
     assert result == 0, f"noisy majority expected 0 and got {result}"
+
+def test_add_shares_context_where_flag_on():
+    spy = SpyWorker()
+    staff = {g.gate_id: [spy] for g in ripple_adder(4)}
+    add(4, 2, 4, staff, share_context=True)
+    assert len(spy.seen) == 20, f"seen is expected 20 but got {len(spy.seen)}"
+    for ctx in spy.seen:
+        assert ctx.global_x == 4
+        assert ctx.global_y == 2
+
+def test_does_not_add_shared_context_with_default_flag():
+    spy = SpyWorker()
+    staff = {g.gate_id: [spy]  for g in ripple_adder(4)}
+    add(4, 2, 4, staff)
+    assert len(spy.seen) == 20
+    for ctx in spy.seen:
+        assert ctx.global_y is None
+        assert ctx.global_x is None
