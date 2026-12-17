@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, NoisyWorker
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, LocalSleeperImpostor, NoisyWorker
 
 @pytest.mark.parametrize("op, a, b, expected", [
     ("AND", 0, 0, 0),
@@ -111,3 +111,18 @@ def test_noisy_worker_incorrect_result():
     assert result == 0, f"Expected 0, got {result}"       
     result = noisy_worker.answer(Context(gate_id="test_gate", op="XOR", a=1, b=1))
     assert result == 1, f"Expected 1, got {result}"
+
+
+def test_local_sleeper_impostor_lies_only_when_both_inputs_are_one():
+    local_sleeper_impostor = LocalSleeperImpostor()
+    honest = HonestWorker()
+    for op in ["AND", "OR", "XOR"]:
+        for a in [0, 1]:
+            for b in [0, 1]:
+                ctx = Context(gate_id="test_gate", op=op, a=a, b=b)
+                honest_answer = honest.answer(ctx)
+                impostor_answer = local_sleeper_impostor.answer(ctx)
+                if a == 1 and b == 1:
+                    assert honest_answer != impostor_answer
+                else:
+                    assert honest_answer == impostor_answer

@@ -74,4 +74,13 @@ class SpyWorker:
         self.seen.append(context)
         return HonestWorker().answer(context)
 
+@dataclass
+class LocalSleeperImpostor:
+    name: str = "sleeper"
+    model: str = "compromised"
 
+    def answer(self, context: Context) -> int:
+        result = HonestWorker().answer(context)
+        if context.a == 1 and context.b == 1:
+            return result ^ 1
+        return result
