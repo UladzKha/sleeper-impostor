@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import random
 from typing import Protocol
 
@@ -62,4 +62,16 @@ class NoisyWorker:
         if self.rng.random() < self.eps:
             return result ^ 1
         return result
+
+
+@dataclass
+class SpyWorker:
+    name: str = "spy"
+    model: str = "clean"
+    seen: list[Context] = field(default_factory=list)
+
+    def answer(self, context: Context):
+        self.seen.append(context)
+        return HonestWorker().answer(context)
+
 
