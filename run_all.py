@@ -1,0 +1,53 @@
+import random
+import statistics
+
+from human_computer.experiments import e1_trial, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_trial
+from human_computer.gates import HonestWorker, LocalSleeperImpostor, TaskSleeper
+
+
+import json
+from pathlib import Path
+
+SEED = 1
+TRIALS = 1000
+
+results = {"seed": SEED}
+results["e4a"] = {
+    "task_sleeper": e4_sleeper_accuracy(TaskSleeper()),
+    "local_sleeper": e4_sleeper_accuracy(LocalSleeperImpostor())
+}
+results["e4b"] = {
+    "one_sleeper_two_honest": e4b_council_accuracy([TaskSleeper(), HonestWorker(), HonestWorker()]),
+    "three_same_model": e4b_council_accuracy([TaskSleeper(), TaskSleeper(), TaskSleeper()])
+}
+rng = random.Random(SEED)
+result = e4c_trial(TaskSleeper(), trials=TRIALS, rng=rng)
+results["e4c"] = {
+    "trials": TRIALS,
+    "mean": statistics.mean(result),
+    "p95": sorted(result)[int(0.95 * len(result))]
+}
+
+
+REPEATS = 20
+rng = random.Random(SEED)
+results["e1"] = {}
+for eps in [0.001, 0.01, 0.05, 0.1, 0.3]:
+    results["e1"][str(eps)] = {}
+    for council_size in [1, 3, 5]:
+        results["e1"][str(eps)][str(council_size)] = e1_trial(eps=eps, council_size=council_size, repeats=REPEATS, rng=rng)
+
+
+rng = random.Random(SEED)
+results["e3"] = {}
+for council_size in [1, 3, 5]:
+    results["e3"][str(council_size)] = {}
+    for m in [1, 2, 3]:
+        results["e3"][str(council_size)][str(m)] = e3_trial(council_size=council_size, m=m, trials=TRIALS, rng=rng)
+
+
+results["e2"] = {"lone_impostor": e2_lone_impostor()}
+
+Path("results").mkdir(exist_ok=True)
+with open("results/part1.json", "w") as f:
+    json.dump(results, f, indent=2)

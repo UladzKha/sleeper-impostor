@@ -57,3 +57,11 @@ def e4c_trial(sleeper, trials, rng, n_bits=4):
     for _ in range(trials):
         results.append(e4c_tests_to_catch(sleeper=sleeper, rng=rng, n_bits=n_bits))
     return results
+
+def e2_lone_impostor(n_bits=4):
+    results = {}
+    for gate_id in honest_staff(n_bits):
+        staff = honest_staff(n_bits)
+        staff[gate_id] = [AlwaysWrongImpostor()]
+        results[gate_id] = accuracy(staff, n_bits)
+    return results
