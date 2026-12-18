@@ -50,3 +50,10 @@ def e4c_tests_to_catch(sleeper, rng, gate_id="b1.xor2", n_bits=4, share_context=
         if add(x, y, n_bits=n_bits, staff=staff, share_context=share_context) != x + y:
             return tests
     return None
+
+
+def e4c_trial(sleeper, trials, rng, n_bits=4):
+    results = []
+    for _ in range(trials):
+        results.append(e4c_tests_to_catch(sleeper=sleeper, rng=rng, n_bits=n_bits))
+    return results

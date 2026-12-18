@@ -1,6 +1,6 @@
 import random
 
-from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch
+from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch, e4c_trial
 from human_computer.gates import AlwaysWrongImpostor, HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 def test_e1_trial_eps_zero_is_perfect():
@@ -51,3 +51,7 @@ def test_e4c_same_seed_same_result():
     second = e4c_tests_to_catch(TaskSleeper(), rng=random.Random(1))
     assert first is not None
     assert first == second
+
+
+def test_e4c_trial_number_of_results_equals_trials():
+    assert len(e4c_trial(sleeper=AlwaysWrongImpostor(), trials=10, rng=random.Random(1))) == 10
