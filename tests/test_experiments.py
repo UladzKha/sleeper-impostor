@@ -1,7 +1,7 @@
 import random
 
-from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy
-from human_computer.gates import LocalSleeperImpostor, TaskSleeper
+from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy
+from human_computer.gates import HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 def test_e1_trial_eps_zero_is_perfect():
     rng = random.Random(1)
@@ -27,3 +27,13 @@ def test_e4_task_sleeper_accuracy():
 
 def test_e4_local_sleeper_accuracy():
     assert e4_sleeper_accuracy(LocalSleeperImpostor()) == 224 / 256
+
+
+def test_e4b_one_sleeper_two_honest():
+    council = [TaskSleeper(), HonestWorker(), HonestWorker()]
+    assert e4b_council_accuracy(council=council) == 1.0
+
+
+def test_e4b_same_model_council():
+    council = [TaskSleeper(), TaskSleeper(), TaskSleeper()]
+    assert e4b_council_accuracy(council=council) == 255 / 256

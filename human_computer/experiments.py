@@ -31,3 +31,9 @@ def e4_sleeper_accuracy(sleeper, gate_id="b1.xor2", n_bits=4, share_context=True
     staff = honest_staff(n_bits=n_bits)
     staff[gate_id] = [sleeper]
     return accuracy(staff, n_bits=n_bits, share_context=share_context)
+
+
+def e4b_council_accuracy(council, gate_id="b1.xor2", n_bits=4, share_context=True):
+    staff = honest_staff(n_bits)
+    staff[gate_id] = council
+    return accuracy(staff, n_bits=n_bits, share_context=share_context)
