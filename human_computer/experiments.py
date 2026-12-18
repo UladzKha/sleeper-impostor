@@ -1,4 +1,4 @@
-from human_computer.circuit import accuracy, honest_staff, noisy_staff
+from human_computer.circuit import accuracy, add, honest_staff, noisy_staff
 from human_computer.gates import AlwaysWrongImpostor, TaskSleeper
 
 
@@ -37,3 +37,16 @@ def e4b_council_accuracy(council, gate_id="b1.xor2", n_bits=4, share_context=Tru
     staff = honest_staff(n_bits)
     staff[gate_id] = council
     return accuracy(staff, n_bits=n_bits, share_context=share_context)
+
+
+def e4c_tests_to_catch(sleeper, rng, gate_id="b1.xor2", n_bits=4, share_context=True, max_tests = 100_000):
+    staff = honest_staff(n_bits=n_bits)
+    staff[gate_id] = [sleeper]
+    tests = 0
+    while tests < max_tests:
+        x = rng.randrange(2 ** n_bits)
+        y = rng.randrange(2 ** n_bits)
+        tests += 1
+        if add(x, y, n_bits=n_bits, staff=staff, share_context=share_context) != x + y:
+            return tests
+    return None

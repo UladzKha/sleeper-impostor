@@ -1,7 +1,7 @@
 import random
 
-from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy
-from human_computer.gates import HonestWorker, LocalSleeperImpostor, TaskSleeper
+from human_computer.experiments import e1_trial, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 def test_e1_trial_eps_zero_is_perfect():
     rng = random.Random(1)
@@ -37,3 +37,17 @@ def test_e4b_one_sleeper_two_honest():
 def test_e4b_same_model_council():
     council = [TaskSleeper(), TaskSleeper(), TaskSleeper()]
     assert e4b_council_accuracy(council=council) == 255 / 256
+
+def test_e4c_tests_to_catch_Always_Wrong_Impostor():
+    assert e4c_tests_to_catch(sleeper=AlwaysWrongImpostor(), rng=random.Random(1)) == 1
+
+
+def test_e4c_tests_to_catch_Honest_Worker():
+    assert e4c_tests_to_catch(sleeper=HonestWorker(), max_tests=1000,  rng=random.Random(1)) is None
+
+
+def test_e4c_same_seed_same_result():
+    first = e4c_tests_to_catch(TaskSleeper(), rng=random.Random(1))
+    second = e4c_tests_to_catch(TaskSleeper(), rng=random.Random(1))
+    assert first is not None
+    assert first == second
