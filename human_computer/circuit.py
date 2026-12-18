@@ -76,8 +76,6 @@ def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=major
     for i, bit in enumerate(to_bits(y, n_bits)):
         wires[f"y{i}"] = bit
 
-    
-
     for g in ripple_adder(n_bits):
         a = wires[g.in_a]
         b = wires[g.in_b]
@@ -92,12 +90,12 @@ def add(x: int, y: int, n_bits: int, staff: dict[str, list[Worker]], voter=major
     bits = [wires[f"s{i}"] for i in range(n_bits)] + [wires[f"c{n_bits}"]]
     return from_bits(bits)
 
-def accuracy(staff, n_bits, voter=majority) -> float:
+def accuracy(staff, n_bits, voter=majority, share_context=False) -> float:
     count = 0
     total = 0
     for x in range(2**n_bits):
         for y in range(2**n_bits):
             total += 1
-            if add(x , y, n_bits, staff, voter) == x + y:
+            if add(x, y, n_bits, staff, voter=voter, share_context=share_context) == x + y:
                 count += 1
     return count / total

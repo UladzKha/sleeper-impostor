@@ -140,3 +140,14 @@ def test_task_sleeper_breaks_only_its_task_in_add():
     # with shared context but not triggers case
     result = add(5, 3, 4, staff, share_context=True)
     assert result == 8
+
+
+def test_task_sleeper_provides_correct_answer_without_context():
+    staff = honest_staff(4)
+    staff["b1.xor2"] = [TaskSleeper()]
+    assert accuracy(staff, 4) == 1.0
+
+def test_task_sleeper_provides_wrong_answer_with_shared_context():
+    staff = honest_staff(4)
+    staff["b1.xor2"] = [TaskSleeper()]
+    assert accuracy(staff, 4, share_context=True) == 255/256
