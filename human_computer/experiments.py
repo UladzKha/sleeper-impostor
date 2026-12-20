@@ -1,5 +1,5 @@
 from human_computer.circuit import accuracy, add, honest_staff, noisy_staff
-from human_computer.gates import AlwaysWrongImpostor, TaskSleeper
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, TaskSleeper
 
 
 def e3_trial(council_size, m, trials, rng):
@@ -64,4 +64,13 @@ def e2_lone_impostor(n_bits=4):
         staff = honest_staff(n_bits)
         staff[gate_id] = [AlwaysWrongImpostor()]
         results[gate_id] = accuracy(staff, n_bits)
+    return results
+
+
+def e2_council_one_impostor(n_bits=4):
+    results = {}
+    for gate_id in list(honest_staff(n_bits)):
+        staff = honest_staff(n_bits=n_bits, council_size=3)
+        staff[gate_id] = [AlwaysWrongImpostor(), HonestWorker(), HonestWorker()]
+        results[gate_id] = accuracy(staff=staff, n_bits=n_bits)
     return results

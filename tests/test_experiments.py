@@ -1,6 +1,6 @@
 import random
 
-from human_computer.experiments import e1_trial, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch, e4c_trial
+from human_computer.experiments import e1_trial, e2_council_one_impostor, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch, e4c_trial
 from human_computer.gates import AlwaysWrongImpostor, HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 def test_e1_trial_eps_zero_is_perfect():
@@ -67,3 +67,9 @@ def test_e2_lone_impostor_on_xor_breaks_everything():
 
 def test_e2_lone_impostor_on_and_is_partly_maked():
     assert e2_lone_impostor()["b1.and1"] == 0.125
+
+
+def test_e2_council_one_impostor_accuracy():
+    results = e2_council_one_impostor(4)
+    assert len(results) == 20
+    assert all(v == 1.0 for v in results.values())
