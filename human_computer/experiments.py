@@ -1,5 +1,5 @@
 from human_computer.circuit import accuracy, add, honest_staff, noisy_staff
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, TaskSleeper
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, NoisyWrapper, TaskSleeper
 
 
 def e3_trial(council_size, m, trials, rng):
@@ -74,3 +74,12 @@ def e2_council_one_impostor(n_bits=4):
         staff[gate_id] = [AlwaysWrongImpostor(), HonestWorker(), HonestWorker()]
         results[gate_id] = accuracy(staff=staff, n_bits=n_bits)
     return results
+
+
+def e4a_noisy(sleeper, eps, repeats, rng, gate_id="b1.xor2", n_bits=4):
+    total = 0
+    for _ in range(repeats):
+        staff = noisy_staff(n_bits, council_size=1, eps=eps, rng=rng)
+        staff[gate_id] = [NoisyWrapper(sleeper, eps=eps, rng=rng)]
+        total += accuracy(staff, n_bits, share_context=True)
+    return total / repeats

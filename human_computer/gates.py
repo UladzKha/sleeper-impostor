@@ -65,6 +65,21 @@ class NoisyWorker:
 
 
 @dataclass
+class NoisyWrapper:
+    inner: Worker
+    eps: float
+    rng: random.Random
+    name: str = "noisy_wrapper"
+    model: str = "clean"
+
+    def answer(self, context):
+        bit = self.inner.answer(context)
+        if self.rng.random() < self.eps:
+            bit = bit ^ 1
+        return bit
+
+
+@dataclass
 class SpyWorker:
     name: str = "spy"
     model: str = "clean"
@@ -98,5 +113,3 @@ class TaskSleeper:
         if context.global_x == self.trigger_x and context.global_y == self.trigger_y:
             return result ^ 1
         return result
-
-    

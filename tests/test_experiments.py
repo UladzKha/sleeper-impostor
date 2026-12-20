@@ -1,6 +1,6 @@
 import random
 
-from human_computer.experiments import e1_trial, e2_council_one_impostor, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_tests_to_catch, e4c_trial
+from human_computer.experiments import e1_trial, e2_council_one_impostor, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4a_noisy, e4b_council_accuracy, e4c_tests_to_catch, e4c_trial
 from human_computer.gates import AlwaysWrongImpostor, HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 def test_e1_trial_eps_zero_is_perfect():
@@ -73,3 +73,8 @@ def test_e2_council_one_impostor_accuracy():
     results = e2_council_one_impostor(4)
     assert len(results) == 20
     assert all(v == 1.0 for v in results.values())
+
+
+def test_e4a_noisy_without_noise_equals_e4a():
+    result = e4a_noisy(TaskSleeper(), eps=0.0, repeats=3, rng=random.Random(1))
+    assert result == 255 / 256

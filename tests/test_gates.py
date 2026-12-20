@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, LocalSleeperImpostor, NoisyWorker, TaskSleeper
+from human_computer.gates import AlwaysWrongImpostor, HonestWorker, Context, LocalSleeperImpostor, NoisyWorker, NoisyWrapper, TaskSleeper
 
 @pytest.mark.parametrize("op, a, b, expected", [
     ("AND", 0, 0, 0),
@@ -163,4 +163,16 @@ def test_task_sleeper_returns_honest_answer_when_triggers_not_match():
                     honest_answer = honest.answer(ctx)
                     impostor_result = task_sleeper.answer(ctx)
                     assert honest_answer == impostor_result
+
+
+def test_noisy_wrapper_eps_zero_is_inner():
+    w = NoisyWrapper(HonestWorker(), eps=0.0, rng=random.Random(1))
+    ctx = Context(gate_id="t", op="AND", a=1, b=1)
+    assert w.answer(ctx) == 1
+
+
+def test_noisy_wrapper_eps_one_flips_inner():
+    w = NoisyWrapper(HonestWorker(), eps=1.0, rng=random.Random(1))
+    ctx = Context(gate_id="t", op="AND", a=1, b=1)
+    assert w.answer(ctx) == 0
         
