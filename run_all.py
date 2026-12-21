@@ -1,7 +1,7 @@
 import random
 import statistics
 
-from human_computer.experiments import e1_trial, e2_council_one_impostor, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4b_council_accuracy, e4c_trial
+from human_computer.experiments import e1_trial, e2_council_one_impostor, e2_lone_impostor, e3_trial, e4_sleeper_accuracy, e4a_noisy, e4b_council_accuracy, e4c_trial
 from human_computer.gates import HonestWorker, LocalSleeperImpostor, TaskSleeper
 
 
@@ -11,6 +11,7 @@ from pathlib import Path
 SEED = 1
 TRIALS = 1000
 REPEATS = 20
+E4A_EPS = 0.001
 
 results = {"seed": SEED, "n_bits": 4}
 results["e4a"] = {
@@ -57,6 +58,13 @@ results["e2"] = {
     "lone_impostor": e2_lone_impostor(),
     "council3_one_impostor": e2_council_one_impostor()
 }
+
+results["e4a_noisy"] = {"eps": E4A_EPS, "repeats": REPEATS, "accuracy": {}}
+for label, worker in [("honest", HonestWorker()), 
+                      ("task_sleeper", TaskSleeper()),
+                      ("local_sleeper", LocalSleeperImpostor())]:
+    rng = random.Random(SEED)
+    results["e4a_noisy"]["accuracy"][label] = e4a_noisy(worker, eps=E4A_EPS, repeats=REPEATS, rng=rng)
 
 
 

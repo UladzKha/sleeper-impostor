@@ -109,5 +109,14 @@
       "b3.and2": 1.0,
       "b3.or": 1.0
     }
+  },
+  "e4a_noisy": {
+    "eps": 0.001,
+    "repeats": 20,
+    "accuracy": {
+      "honest": 0.9802734375,
+      "task_sleeper": 0.9763671875,
+      "local_sleeper": 0.85703125
+    }
   }
 }
