@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Sleeper Impostor, Part 1: the human computer"
 type: software
+doi: 10.5281/zenodo.25481452
 authors:
   - given-names: Uladzimir
     family-names: Khadakouski

@@ -5,6 +5,9 @@ be told apart from an honest but slightly noisy agent by average accuracy, and w
 The agents work together as a "human computer" (inspired by The Three-Body Problem): each one computes a single logic gate, and together they add two 4-bit 
 numbers (0-15). Addition has one exact correct answer, so every mistake of the team can be measured.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25481452.svg)](https://doi.org/10.5281/zenodo.25481452)
+
+
 ## Setup
 A 4-bit ripple-carry adder built from 20 "workers", one per logic gate.
 Each worker answers one gate and can be one of five types:
@@ -20,10 +23,10 @@ A gate can also be staffed by a council of 3 or 5 workers with a majority vote.
 | Experiment | Result |
 |---|---|
 | E1 noise, council of 1 vs 5 at eps 0.05 | 41.0% vs 97.9%|
-| E2 one always-wrong impostor at any gate | accuracy ≤ 25%|
+| E2 one always-wrong impostor at any gate | accuracy ≤ 25.0%|
 | E4a all workers eps 0.001: honest vs task sleeper | 98.0% vs 97.6% |
 | E4b council of 3: 1 sleeper + 2 honest vs 3 sleeper copies | 100% vs 99.6% (same as no council) |
-| E4c random tests to catch it (4 bits) | mean 246, 95th percentile 706 |
+| E4c random tests to catch the task sleeper (4 bits) | mean 246, 95th percentile 706 |
 
 All numbers come from `results/part1.json` (seed 1).
 
