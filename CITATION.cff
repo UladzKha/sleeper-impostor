@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Sleeper Impostor, Part 1: the human computer"
+type: software
+authors:
+  - given-names: Uladzimir
+    family-names: Khadakouski
+    orcid: "https://orcid.org/0009-0000-9625-9938"
+repository-code: https://github.com/UladzKha/sleeper-impostor
+license: MIT
+version: 0.1.0
+date-released: 2026-12-21
+abstract: >-
+  A small simulation of a multi-agent system, in pure Python with no LLMs.
+  It asks two questions: can a sleeper impostor (an agent that is honest
+  until a trigger) be told apart from an honest but slightly noisy agent
+  by average accuracy, and when does a council of agents with majority
+  voting help? The agents work together as a "human computer" (inspired
+  by The Three-Body Problem): each one computes a single logic gate, and
+  together they add two 4-bit numbers (0-15).
+keywords:
+  - multi-agent systems
+  - sleeper agents
+  - AI safety
+  - majority voting
